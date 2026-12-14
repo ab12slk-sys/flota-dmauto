@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DM Auto — Flotă</title>
+
+    <!-- PWA & Mobile Meta Tags -->
+    <meta name="theme-color" content="#0B0B0D">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DM Auto Flotă">
+    <link rel="apple-touch-icon" href="logo_dmauto.jpg">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        dm: {
+                            bg: '#0B0B0D',
+                            card: '#141519',
+                            border: '#23252C',
+                            yellow: '#FFE100',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- SheetJS for reading flota.xlsx -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
+
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            background-color: #050507;
+            color: #F4F4F6;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            overscroll-behavior-y: none;
+        }
+
+        /* Mobile App Shell centered on Desktop/Preview */
+        .app-shell {
+            max-width: 440px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: #0B0B0D;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        }
+
+        @media (max-width: 440px) {
+            .app-shell {
+                box-shadow: none;
+            }
+        }
+
+        /* Romanian License Plate Badge */
+        .ro-plate {
+            display: inline-flex;
+            align-items: stretch;
+            background: #FFFFFF;
+            color: #0B0B0D;
+            border-radius: 7px;
+            overflow: hidden;
+            border: 1.5px solid #D4D4D8;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            line-height: 1;
+        }
+        .ro-plate-eu {
+            background: #003399;
+            color: #FFFFFF;
+            font-size: 9px;
+            font-weight: 800;
+            padding: 4px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1px;
+        }
+        .ro-plate-stars {
+            color: #FFE100;
+            font-size: 6px;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .ro-plate-num {
+            padding: 5px 10px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Large Centered Plate for Full-Screen Detail Modal */
+        .ro-plate-lg {
+            border-radius: 9px;
+            border-width: 2px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+        }
+        .ro-plate-lg .ro-plate-eu {
+            font-size: 10px;
+            padding: 5px 7px;
+        }
+        .ro-plate-lg .ro-plate-num {
+            padding: 6px 14px;
+            font-size: clamp(18px, 5vw, 22px);
+            letter-spacing: 0.06em;
+        }
+
+        /* High-Contrast Glassmorphism Panel for Upper Wall Zone */
+        .glass-panel {
+            background: rgba(11, 11, 13, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        .glass-chip {
+            background: rgba(11, 11, 13, 0.62);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        /* Studio Fallback Gradients when photo is missing */
+        .studio-fallback-gold {
+            background:
+                radial-gradient(circle at 50% 62%, rgba(212, 168, 42, 0.36) 0%, rgba(120, 92, 20, 0.14) 36%, rgba(11, 11, 13, 0.98) 74%),
+                linear-gradient(180deg, #161512 0%, #0B0B0D 100%);
+        }
+        .studio-fallback-dark {
+            background:
+                radial-gradient(circle at 50% 62%, rgba(255, 225, 0, 0.16) 0%, rgba(35, 37, 44, 0.25) 40%, rgba(11, 11, 13, 0.98) 76%),
+                linear-gradient(180deg, #141519 0%, #0B0B0D 100%);
+        }
+
+        /* Smooth Modal Entrance */
+        .modal-enter {
+            animation: modalFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].dm-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].dm-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #FFE100;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 225, 0, 0.55);
+        }
+
+        /* Upper Info Block strictly bounded above car roof */
+        #modalTopBlock {
+            max-height: var(--top-block-max-h, 45dvh);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body>
+
+    <div class="app-shell flex flex-col">
+
+        <!-- ==================== TOP HEADER ==================== -->
+        <header class="sticky top-0 z-30 bg-[#0B0B0D]/92 backdrop-blur-md border-b border-[#23252C] px-4 py-3 flex items-center justify-between gap-2">
+            <!-- DM Auto Brand Badge -->
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center rounded-lg overflow-hidden border border-[#23252C] shadow-sm shrink-0">
+                    <span class="bg-[#FFE100] text-[#0B0B0D] font-black text-sm px-2 py-1 tracking-tight">DM</span>
+                    <span class="bg-[#141519] text-white font-extrabold text-xs px-2 py-1 tracking-wide">AUTO FLOTĂ</span>
+                </div>
+            </div>
+
+            <!-- Right Controls: Demo Toggle + Upload + Refresh -->
+            <div class="flex items-center gap-2 shrink-0">
+                <label id="demoToggleWrap" class="inline-flex items-center gap-1.5 cursor-pointer bg-[#141519] border border-[#23252C] rounded-xl px-2.5 py-1.5">
+                    <span class="text-[11px] text-zinc-300 font-semibold">Exemple</span>
+                    <input type="checkbox" id="toggleDemoCars" checked onchange="renderAll()" class="sr-only peer">
+                    <div class="w-8 h-4 bg-zinc-700 peer-checked:bg-[#FFE100] rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-[#0B0B0D] after:transition-transform peer-checked:after:translate-x-4"></div>
+                </label>
+
+                <input type="file" id="excelUploadInput" accept=".xlsx,.xls" class="hidden">
+                <button onclick="document.getElementById('excelUploadInput').click()" title="Încarcă flota.xlsx local" class="w-8 h-8 rounded-xl bg-[#141519] border border-[#23252C] hover:border-zinc-500 active:scale-95 transition flex items-center justify-center text-xs">
+                    📂
+                </button>
+                <button id="syncBtn" onclick="loadFleetData(true)" title="Reîmprospătează flota.xlsx" class="w-8 h-8 rounded-xl bg-[#141519] border border-[#23252C] hover:border-[#FFE100]/60 active:scale-95 transition flex items-center justify-center text-xs">
+                    <span id="syncIcon" class="inline-block">🔄</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main class="flex-1 px-4 pt-3.5 pb-8 space-y-3.5">
+
+            <!-- Status Subtitle -->
+            <div class="flex items-center justify-between text-[11px] text-zinc-400 px-0.5">
+                <span id="dataSourceLabel">Se încarcă datele...</span>
+                <span id="todayDateBadge" class="font-medium text-zinc-500"></span>
+            </div>
+
+            <!-- 1. 3 COMPACT KPI CARDS -->
+            <section class="grid grid-cols-3 gap-2.5">
+                <button onclick="setFilter('all')" class="bg-[#141519] border border-[#23252C] hover:border-[#FFE100]/60 rounded-2xl p-3 text-center transition active:scale-95 shadow-md">
+                    <div class="text-xl font-black text-white leading-none" id="countTotal">0</div>
+                    <div class="text-[11px] font-semibold text-zinc-400 mt-1.5">Total mașini</div>
+                </button>
+
+                <button onclick="setFilter('alerts')" class="bg-[#141519] border border-amber-400/30 hover:border-amber-400/70 rounded-2xl p-3 text-center transition active:scale-95 shadow-md">
+                    <div class="text-xl font-black text-amber-300 leading-none" id="countAlerts">0</div>
+                    <div class="text-[11px] font-semibold text-amber-200/80 mt-1.5">Alerte ≤14z</div>
+                </button>
+
+                <button onclick="setFilter('ok')" class="bg-[#141519] border border-emerald-500/30 hover:border-emerald-500/70 rounded-2xl p-3 text-center transition active:scale-95 shadow-md">
+                    <div class="text-xl font-black text-emerald-400 leading-none" id="countOk">0</div>
+                    <div class="text-[11px] font-semibold text-emerald-300/80 mt-1.5">Valabile</div>
+                </button>
+            </section>
+
+            <!-- 2. SEARCH BAR + QUICK FILTERS -->
+            <section class="space-y-2.5">
+                <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm">🔍</span>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        oninput="renderVehicleList()"
+                        placeholder="Caută nr. înmatriculare, model sau șofer..."
+                        class="w-full bg-[#141519] border border-[#23252C] focus:border-[#FFE100] rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none transition"
+                    >
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-pill py-1.5 rounded-xl text-xs font-bold transition">Toate</button>
+                    <button onclick="setFilter('alerts')" data-filter="alerts" class="filter-pill py-1.5 rounded-xl text-xs font-bold transition">⚠️ Alerte</button>
+                    <button onclick="setFilter('ok')" data-filter="ok" class="filter-pill py-1.5 rounded-xl text-xs font-bold transition">🟢 Valabile</button>
+                </div>
+            </section>
+
+            <!-- 3. VEHICLE LIST CARDS -->
+            <section id="vehicleList" class="space-y-3">
+                <!-- Cards injected by JS -->
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="px-4 py-4 text-center border-t border-[#23252C]/60 text-[11px] text-zinc-500">
+            DM Auto Sebeș · Monitorizare Flotă
+        </footer>
+    </div>
+
+    <!-- ==================== FULL-SCREEN CAR DETAIL MODAL ==================== -->
+    <div id="carModal" class="fixed inset-0 z-50 hidden">
+        <div class="relative w-full max-w-[440px] h-[100dvh] mx-auto bg-[#0B0B0D] overflow-hidden flex flex-col justify-between modal-enter shadow-2xl">
+
+            <!-- Layer 1: Full-Screen Car Photo Background -->
+            <img id="modalBgImg" src="" alt="Poză mașină" class="absolute inset-0 w-full h-full object-cover object-center hidden">
+
+            <!-- Fallback Studio Background (when photo is not found) -->
+            <div id="modalBgFallback" class="absolute inset-0 studio-fallback-dark flex items-center justify-center">
+                <svg class="w-72 opacity-[0.14] text-white mt-28" viewBox="0 0 240 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 68H14C11.8 68 10 66.2 10 64V55C10 50.5 13 46.5 17.5 45.2L48 37L78 18C83 14.8 89 13 95 13H148C156 13 163.5 16.5 169 22.5L190 42L218 47C224.5 48.2 229 53.8 229 60.4V64C229 66.2 227.2 68 225 68H212" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="58" cy="68" r="16" stroke="currentColor" stroke-width="3.5"/>
+                    <circle cx="58" cy="68" r="6" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="182" cy="68" r="16" stroke="currentColor" stroke-width="3.5"/>
+                    <circle cx="182" cy="68" r="6" stroke="currentColor" stroke-width="2.5"/>
+                    <line x1="78" y1="68" x2="162" y2="68" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- Layer 2: Precision Scrim Gradient (dark ONLY 0%..46% top wall + 88%..100% bottom edge; car zone 46%..86% is 100% clear) -->
+            <div id="modalGradientOverlay" class="absolute inset-0 pointer-events-none transition-opacity duration-200" style="background: linear-gradient(to bottom, rgba(11,11,13,0.78) 0%, rgba(11,11,13,0.58) 38%, rgba(11,11,13,0.18) 45%, rgba(11,11,13,0) 48%, rgba(11,11,13,0) 88%, rgba(11,11,13,0.72) 100%); opacity: 1;"></div>
+
+            <!-- Layer 3: UPPER INFO BLOCK (Strictly above car roof: ~43%–45% dvh) -->
+            <div id="modalTopBlock" class="relative z-10 px-3.5 pt-[max(10px,env(safe-area-inset-top))] flex flex-col gap-2 overflow-visible">
+
+                <!-- Row 1: Ultra-compact Top Navigation Bar -->
+                <div class="flex items-center justify-between gap-2">
+                    <button onclick="closeCarModal()" class="glass-chip px-3 py-1.5 rounded-full text-xs font-bold text-white flex items-center gap-1.5 active:scale-95 transition">
+                        <span>←</span> Înapoi
+                    </button>
+
+                    <div class="flex items-center gap-1.5 relative">
+                        <input type="file" id="modalPhotoInput" accept="image/*" class="hidden">
+                        <button onclick="document.getElementById('modalPhotoInput').click()" class="glass-chip px-3 py-1.5 rounded-full text-xs font-bold text-[#FFE100] flex items-center gap-1.5 active:scale-95 transition">
+                            <span>📷</span> Poza
+                        </button>
+                        <button onclick="toggleAdjustPanel()" title="Reglează opacitatea și înălțimea" class="glass-chip w-8 h-8 rounded-full text-xs text-white flex items-center justify-center active:scale-95 transition">
+                            🎚️
+                        </button>
+
+                        <!-- Floating Mini-Panel for Opacity & Height Adjustments -->
+                        <div id="adjustPanel" class="hidden absolute right-0 top-10 w-60 glass-panel p-3 space-y-2.5 z-30 shadow-2xl">
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-zinc-200 font-semibold">Opacitate fundal</span>
+                                    <span id="opacityValueLabel" class="text-[#FFE100] font-bold">72%</span>
+                                </div>
+                                <input type="range" id="opacitySlider" min="25" max="95" value="72" oninput="updateOverlayOpacity(this.value)" class="dm-slider w-full">
+                            </div>
+                            <div class="space-y-1">
+                                <div class="flex items-center justify-between text-[11px]">
+                                    <span class="text-zinc-200 font-semibold">Înălțime panou</span>
+                                    <span id="heightValueLabel" class="text-[#FFE100] font-bold">45%</span>
+                                </div>
+                                <input type="range" id="heightSlider" min="38" max="54" value="45" oninput="updatePanelHeight(this.value)" class="dm-slider w-full">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: CENTERED Vehicle Identity (Plate -> Model/Driver + Status) -->
+                <div class="flex flex-col items-center text-center gap-1.5">
+                    <div id="modalPlateBadge"></div>
+                    <div class="flex items-center justify-center flex-wrap gap-2">
+                        <div id="modalModelDriver" class="font-extrabold text-white tracking-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]" style="font-size: clamp(15px, 4.2vw, 18px);"></div>
+                        <div id="modalOverallStatus"></div>
+                    </div>
+                </div>
+
+                <!-- Row 3: LARGE & CLEAR Glassmorphism Documents Panel (ITP / RCA / Rovinietă) -->
+                <div id="modalGlassCard" class="glass-panel divide-y divide-white/12 overflow-hidden">
+                    <div id="modalDocsContainer" class="divide-y divide-white/12">
+                        <!-- 3 Document Rows injected by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Layer 4: MIDDLE SHOWCASE ZONE (100% Empty & Clear for the Car) -->
+            <div class="flex-1 pointer-events-none"></div>
+
+            <!-- Layer 5: BOTTOM EDGE (Compact WhatsApp Button on pavement) -->
+            <div class="relative z-10 px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-2">
+                <button id="modalWhatsappBtn" class="w-full py-2.5 px-4 rounded-full bg-[#25D366] hover:bg-[#22c55e] active:scale-[0.98] transition text-[#0B0B0D] font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-xl shadow-black/60">
+                    <span>💬</span> Trimite detalii pe WhatsApp
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden bg-[#141519] border border-[#FFE100]/60 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap">
+    </div>
+
+    <script>
+        // ============================================================
+        // STATE & HELPERS
+        // ============================================================
+        let fleetData = [];
+        let isPreviewMode = false;
+        let activeFilter = 'all';
+        let currentModalCar = null;
+        const customSessionPhotos = {}; // Stores locally tested photos by clean plate
+
+        function getRelativeDate(daysOffset) {
+            const d = new Date();
+            d.setHours(0, 0, 0, 0);
+            d.setDate(d.getDate() + daysOffset);
+            return d;
+        }
+
+        function parseFlexibleDate(val) {
+            if (!val && val !== 0) return null;
+            if (val instanceof Date && !isNaN(val)) {
+                return new Date(val.getFullYear(), val.getMonth(), val.getDate());
+            }
+            if (typeof val === 'number' && val > 20000) {
+                const utcDays = Math.floor(val - 25569);
+                const d = new Date(utcDays * 86400 * 1000);
+                return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+            }
+            const str = String(val).trim();
+            const m = str.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+            if (m) return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+            const iso = str.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+            if (iso) return new Date(parseInt(iso[1], 10), parseInt(iso[2], 10) - 1, parseInt(iso[3], 10));
+            return null;
+        }
+
+        function formatDateRO(dateObj) {
+            if (!dateObj) return 'Nesetat';
+            const dd = String(dateObj.getDate()).padStart(2, '0');
+            const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const yyyy = dateObj.getFullYear();
+            return `${dd}.${mm}.${yyyy}`;
+        }
+
+        function getDaysLeft(dateObj) {
+            if (!dateObj) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+            return Math.round((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        // Traffic light rules:
+        // > 14 days: Green (#22c55e)
+        // 7..14 days: Yellow (#facc15)
+        // < 7 days or expired: Red (#ef4444)
+        function getDocStatus(days) {
+            if (days === null) {
+                return {
+                    level: 'unknown', rank: 0, dot: '⚪',
+                    badgeText: 'Nesetat', shortText: '—',
+                    color: 'text-zinc-300', bg: 'bg-zinc-800/80', border: 'border-zinc-600/50',
+                    barColor: '#71717a', pct: 0
+                };
+            }
+            if (days < 0) {
+                const abs = Math.abs(days);
+                return {
+                    level: 'urgent', rank: 3, dot: '🔴',
+                    badgeText: `EXPIRAT (-${abs}z)`, shortText: `-${abs}z`,
+                    color: 'text-red-300', bg: 'bg-red-500/25', border: 'border-red-500/60',
+                    barColor: '#ef4444', pct: 100
+                };
+            }
+            if (days === 0) {
+                return {
+                    level: 'urgent', rank: 3, dot: '🔴',
+                    badgeText: 'Expiră AZI!', shortText: 'AZI',
+                    color: 'text-red-300', bg: 'bg-red-500/25', border: 'border-red-500/60',
+                    barColor: '#ef4444', pct: 95
+                };
+            }
+            if (days < 7) {
+                return {
+                    level: 'urgent', rank: 3, dot: '🔴',
+                    badgeText: `${days} ${days === 1 ? 'zi' : 'zile'}`, shortText: `${days}z`,
+                    color: 'text-red-300', bg: 'bg-red-500/25', border: 'border-red-500/60',
+                    barColor: '#ef4444', pct: 18
+                };
+            }
+            if (days <= 14) {
+                return {
+                    level: 'warning', rank: 2, dot: '🟡',
+                    badgeText: `${days} zile`, shortText: `${days}z`,
+                    color: 'text-yellow-200', bg: 'bg-yellow-400/25', border: 'border-yellow-400/60',
+                    barColor: '#facc15', pct: 45
+                };
+            }
+            const pct = Math.min(100, Math.max(55, Math.round((days / 365) * 100)));
+            return {
+                level: 'ok', rank: 1, dot: '🟢',
+                badgeText: `${days} zile`, shortText: `${days}z`,
+                color: 'text-emerald-300', bg: 'bg-emerald-500/25', border: 'border-emerald-500/55',
+                barColor: '#22c55e', pct
+            };
+        }
+
+        function cleanPlate(plate) {
+            return String(plate || '').replace(/\s+/g, '').toUpperCase();
+        }
+
+        function formatPlateDisplay(plate) {
+            const c = cleanPlate(plate);
+            const m = c.match(/^([A-Z]{1,2})(\d{2,3})([A-Z]{3})$/);
+            if (m) return `${m[1]} ${m[2]} ${m[3]}`;
+            return String(plate || '').trim().toUpperCase();
+        }
+
+        function buildPlateHTML(plate, large = false) {
+            const formatted = formatPlateDisplay(plate);
+            return `
+                <div class="ro-plate ${large ? 'ro-plate-lg' : ''}">
+                    <div class="ro-plate-eu">
+                        <span class="ro-plate-stars">★★★</span>
+                        <span>RO</span>
+                    </div>
+                    <div class="ro-plate-num">${formatted}</div>
+                </div>
+            `;
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        // ============================================================
+        // PRELOADED DATA (Real B120DMG + 3 Demo Cars)
+        // ============================================================
+        function getFallbackFleetData() {
+            return [
+                {
+                    plate: 'B120DMG',
+                    modelDriver: 'LOGAN / Aurelian',
+                    itp: parseFlexibleDate('03.12.2029'),
+                    rca: parseFlexibleDate('29.10.2027'),
+                    rovinieta: parseFlexibleDate('29.10.2027'),
+                    isDemo: false
+                },
+                {
+                    plate: 'AB10DMA',
+                    modelDriver: 'Dacia Duster / Călin',
+                    itp: getRelativeDate(185),
+                    rca: getRelativeDate(5),
+                    rovinieta: getRelativeDate(95),
+                    isDemo: true
+                },
+                {
+                    plate: 'AB22DMA',
+                    modelDriver: 'VW Caddy / Service',
+                    itp: getRelativeDate(140),
+                    rca: getRelativeDate(60),
+                    rovinieta: getRelativeDate(11),
+                    isDemo: true
+                },
+                {
+                    plate: 'AB35DMA',
+                    modelDriver: 'Renault Master / Livrări',
+                    itp: getRelativeDate(220),
+                    rca: getRelativeDate(115),
+                    rovinieta: getRelativeDate(80),
+                    isDemo: true
+                }
+            ];
+        }
+
+        // ============================================================
+        // EXCEL PARSER (SheetJS)
+        // ============================================================
+        function parseExcelArrayBuffer(arrayBuffer) {
+            const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: '' });
+
+            let headerIdx = -1;
+            let colMap = { plate: 0, model: 1, itp: 2, rca: 3, rov: 4 };
+
+            for (let i = 0; i < Math.min(rows.length, 20); i++) {
+                const row = rows[i].map(cell => String(cell || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+                const plateCol = row.findIndex(c => c.includes('inmatriculare') || c.includes('nr.'));
+                if (plateCol !== -1) {
+                    headerIdx = i;
+                    colMap.plate = plateCol;
+                    const modelCol = row.findIndex(c => c.includes('model') || c.includes('sofer'));
+                    const itpCol = row.findIndex(c => c.includes('itp'));
+                    const rcaCol = row.findIndex(c => c.includes('rca') || c.includes('asigurare'));
+                    const rovCol = row.findIndex(c => c.includes('roviniet'));
+                    if (modelCol !== -1) colMap.model = modelCol;
+                    if (itpCol !== -1) colMap.itp = itpCol;
+                    if (rcaCol !== -1) colMap.rca = rcaCol;
+                    if (rovCol !== -1) colMap.rov = rovCol;
+                    break;
+                }
+            }
+
+            if (headerIdx === -1) return [];
+
+            const parsed = [];
+            for (let i = headerIdx + 1; i < rows.length; i++) {
+                const r = rows[i];
+                const rawPlate = String(r[colMap.plate] || '').trim();
+                if (!rawPlate) continue;
+
+                parsed.push({
+                    plate: rawPlate,
+                    modelDriver: String(r[colMap.model] || 'Vehicul flotă').trim(),
+                    itp: parseFlexibleDate(r[colMap.itp]),
+                    rca: parseFlexibleDate(r[colMap.rca]),
+                    rovinieta: parseFlexibleDate(r[colMap.rov]),
+                    isDemo: false
+                });
+            }
+            return parsed;
+        }
+
+        // ============================================================
+        // LOAD FLEET DATA
+        // ============================================================
+        async function loadFleetData(isManual = false) {
+            const syncIcon = document.getElementById('syncIcon');
+            syncIcon.classList.add('animate-spin');
+
+            try {
+                const res = await fetch('flota.xlsx?t=' + Date.now());
+                if (!res.ok) throw new Error('flota.xlsx not found');
+                const buf = await res.arrayBuffer();
+                const parsed = parseExcelArrayBuffer(buf);
+                if (parsed.length === 0) throw new Error('Empty Excel');
+
+                fleetData = parsed;
+                isPreviewMode = false;
+                if (parsed.length > 1) {
+                    document.getElementById('demoToggleWrap').classList.add('hidden');
+                }
+                document.getElementById('dataSourceLabel').textContent = `flota.xlsx · ${fleetData.length} ${fleetData.length === 1 ? 'mașină' : 'mașini'}`;
+                if (isManual) showToast('✅ flota.xlsx sincronizat!');
+            } catch (err) {
+                fleetData = getFallbackFleetData();
+                isPreviewMode = true;
+                document.getElementById('demoToggleWrap').classList.remove('hidden');
+                document.getElementById('dataSourceLabel').textContent = 'Preview interactiv (B120DMG + exemple)';
+                if (isManual) showToast('ℹ️ Mod Preview activ');
+            } finally {
+                setTimeout(() => syncIcon.classList.remove('animate-spin'), 350);
+                renderAll();
+            }
+        }
+
+        document.getElementById('excelUploadInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                const buf = await file.arrayBuffer();
+                const parsed = parseExcelArrayBuffer(buf);
+                if (parsed.length === 0) {
+                    showToast('⚠️ Nu am găsit coloana "Nr. înmatriculare".');
+                    return;
+                }
+                fleetData = parsed;
+                isPreviewMode = false;
+                if (parsed.length > 1) {
+                    document.getElementById('demoToggleWrap').classList.add('hidden');
+                }
+                document.getElementById('dataSourceLabel').textContent = `${file.name} · ${fleetData.length} vehicule`;
+                renderAll();
+                showToast(`✅ Încărcat ${file.name}`);
+            } catch (err) {
+                showToast('❌ Eroare la citirea fișierului Excel.');
+            }
+            e.target.value = '';
+        });
+
+        // ============================================================
+        // COMPUTE & RENDER LIST
+        // ============================================================
+        function enrichCar(car) {
+            const itpDays = getDaysLeft(car.itp);
+            const rcaDays = getDaysLeft(car.rca);
+            const rovDays = getDaysLeft(car.rovinieta);
+
+            const itpStatus = getDocStatus(itpDays);
+            const rcaStatus = getDocStatus(rcaDays);
+            const rovStatus = getDocStatus(rovDays);
+
+            const statuses = [itpStatus, rcaStatus, rovStatus];
+            const worst = statuses.reduce((a, b) => (b.rank > a.rank ? b : a), statuses[0]);
+            const minDays = Math.min(
+                itpDays !== null ? itpDays : 99999,
+                rcaDays !== null ? rcaDays : 99999,
+                rovDays !== null ? rovDays : 99999
+            );
+
+            return {
+                ...car,
+                itpDays, rcaDays, rovDays,
+                itpStatus, rcaStatus, rovStatus,
+                overallLevel: worst.level,
+                overallRank: worst.rank,
+                minDays
+            };
+        }
+
+        function getVisibleCars() {
+            const showDemo = document.getElementById('toggleDemoCars').checked;
+            return fleetData
+                .filter(c => !isPreviewMode || showDemo || !c.isDemo)
+                .map(enrichCar)
+                .sort((a, b) => {
+                    if (b.overallRank !== a.overallRank) return b.overallRank - a.overallRank;
+                    return a.minDays - b.minDays;
+                });
+        }
+
+        function setFilter(filter) {
+            activeFilter = filter;
+            renderFilterPills();
+            renderVehicleList();
+        }
+
+        function renderFilterPills() {
+            document.querySelectorAll('.filter-pill').forEach(btn => {
+                const isActive = btn.dataset.filter === activeFilter;
+                if (isActive) {
+                    btn.className = 'filter-pill py-1.5 rounded-xl text-xs font-extrabold transition bg-[#FFE100] text-[#0B0B0D] shadow-sm';
+                } else {
+                    btn.className = 'filter-pill py-1.5 rounded-xl text-xs font-semibold transition bg-[#141519] text-zinc-400 border border-[#23252C] hover:text-white';
+                }
+            });
+        }
+
+        function renderAll() {
+            const cars = getVisibleCars();
+            const alerts = cars.filter(c => c.overallLevel === 'urgent' || c.overallLevel === 'warning').length;
+            const ok = cars.filter(c => c.overallLevel === 'ok').length;
+
+            document.getElementById('countTotal').textContent = cars.length;
+            document.getElementById('countAlerts').textContent = alerts;
+            document.getElementById('countOk').textContent = ok;
+
+            renderFilterPills();
+            renderVehicleList();
+        }
+
+        function renderVehicleList() {
+            const container = document.getElementById('vehicleList');
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            let cars = getVisibleCars();
+
+            if (activeFilter === 'alerts') {
+                cars = cars.filter(c => c.overallLevel === 'urgent' || c.overallLevel === 'warning');
+            } else if (activeFilter === 'ok') {
+                cars = cars.filter(c => c.overallLevel === 'ok');
+            }
+
+            if (q) {
+                cars = cars.filter(c =>
+                    c.plate.toLowerCase().includes(q) ||
+                    formatPlateDisplay(c.plate).toLowerCase().includes(q) ||
+                    c.modelDriver.toLowerCase().includes(q)
+                );
+            }
+
+            if (cars.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-[#141519] border border-[#23252C] rounded-2xl p-8 text-center space-y-1">
+                        <div class="text-2xl">🚘</div>
+                        <div class="text-sm font-semibold text-zinc-300">Nicio mașină găsită</div>
+                        <div class="text-xs text-zinc-500">Schimbă filtrul sau termenul de căutare.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cars.map(car => {
+                const borderAccent =
+                    car.overallLevel === 'urgent' ? 'border-red-500/45' :
+                    car.overallLevel === 'warning' ? 'border-yellow-400/40' :
+                    'border-[#23252C]';
+
+                const statusBadge =
+                    car.overallLevel === 'urgent' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/20 text-red-300 border border-red-500/40">🔴 URGENT</span>' :
+                    car.overallLevel === 'warning' ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-yellow-400/20 text-yellow-200 border border-yellow-400/40">🟡 ATENȚIE</span>' :
+                    '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🟢 VALABIL</span>';
+
+                const demoTag = car.isDemo
+                    ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-zinc-800 text-zinc-400 uppercase">Demo</span>'
+                    : '';
+
+                return `
+                    <div onclick="openCarModal('${cleanPlate(car.plate)}')" class="bg-[#141519] border ${borderAccent} hover:border-[#FFE100]/60 rounded-2xl p-3.5 cursor-pointer active:scale-[0.985] transition shadow-md space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="space-y-1.5">
+                                <div class="flex items-center gap-2">
+                                    ${buildPlateHTML(car.plate)}
+                                    ${demoTag}
+                                </div>
+                                <div class="text-sm font-bold text-zinc-100">${car.modelDriver}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1.5">
+                                ${statusBadge}
+                                <span class="text-[11px] text-zinc-500 font-medium">Deschide ›</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#23252C]/80">
+                            ${buildMiniDocBadge('ITP', car.itpStatus)}
+                            ${buildMiniDocBadge('RCA', car.rcaStatus)}
+                            ${buildMiniDocBadge('ROV', car.rovStatus)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buildMiniDocBadge(label, st) {
+            return `
+                <div class="bg-[#0B0B0D] border border-[#23252C] rounded-xl px-2.5 py-1.5 flex items-center justify-between">
+                    <span class="text-[10px] font-bold text-zinc-400">${label}</span>
+                    <span class="text-[11px] font-bold ${st.color} flex items-center gap-1">
+                        <span class="text-[9px]">${st.dot}</span>${st.shortText}
+                    </span>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        // FULL-SCREEN CAR DETAIL MODAL
+        // ============================================================
+        function openCarModal(plateKey) {
+            const cars = getVisibleCars();
+            const car = cars.find(c => cleanPlate(c.plate) === plateKey);
+            if (!car) return;
+
+            currentModalCar = car;
+            const modal = document.getElementById('carModal');
+            const bgImg = document.getElementById('modalBgImg');
+            const bgFallback = document.getElementById('modalBgFallback');
+
+            // 1. Setup Photo Background
+            bgImg.classList.add('hidden');
+            bgFallback.classList.remove('hidden');
+            bgFallback.className = plateKey === 'B120DMG'
+                ? 'absolute inset-0 studio-fallback-gold flex items-center justify-center'
+                : 'absolute inset-0 studio-fallback-dark flex items-center justify-center';
+
+            const photoSrc = customSessionPhotos[plateKey] || `poze/${plateKey}.jpg`;
+            bgImg.onload = () => {
+                bgImg.classList.remove('hidden');
+                bgFallback.classList.add('hidden');
+            };
+            bgImg.onerror = () => {
+                bgImg.classList.add('hidden');
+                bgFallback.classList.remove('hidden');
+            };
+            bgImg.src = photoSrc;
+
+            // 2. Centered Vehicle Identity (Plate + Model/Driver + Status)
+            document.getElementById('modalPlateBadge').innerHTML = buildPlateHTML(car.plate, true);
+            document.getElementById('modalModelDriver').textContent = car.modelDriver;
+
+            const overallPill =
+                car.overallLevel === 'urgent'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500/25 text-red-200 border border-red-400/50 backdrop-blur-md">● URGENT</span>'
+                    : car.overallLevel === 'warning'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-yellow-400/25 text-yellow-200 border border-yellow-400/50 backdrop-blur-md">● EXPIRĂ CURÂND</span>'
+                    : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 backdrop-blur-md">● VALABIL</span>';
+            document.getElementById('modalOverallStatus').innerHTML = overallPill;
+
+            // 3. Large & Visible Glassmorphism Document Rows (ITP, RCA, Rovinietă)
+            const docs = [
+                { icon: '🔧', name: 'ITP', date: car.itp, status: car.itpStatus },
+                { icon: '🛡️', name: 'RCA', date: car.rca, status: car.rcaStatus },
+                { icon: '🛣️', name: 'Rovinietă', date: car.rovinieta, status: car.rovStatus }
+            ];
+
+            document.getElementById('modalDocsContainer').innerHTML = docs.map(d => `
+                <div class="px-3.5 py-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="text-base leading-none shrink-0">${d.icon}</span>
+                            <div class="flex items-baseline gap-2 min-w-0 flex-wrap">
+                                <span class="font-extrabold text-white tracking-tight" style="font-size: clamp(15px, 4.1vw, 17px);">${d.name}</span>
+                                <span class="font-bold text-zinc-200 tabular-nums" style="font-size: clamp(14px, 3.8vw, 16px);">${formatDateRO(d.date)}</span>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full font-extrabold ${d.status.bg} ${d.status.color} border ${d.status.border} whitespace-nowrap shrink-0" style="font-size: clamp(12.5px, 3.4vw, 14px);">
+                            ${d.status.dot} ${d.status.badgeText}
+                        </span>
+                    </div>
+                    <div class="w-full h-[5px] bg-white/15 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300" style="width: ${d.status.pct}%; background-color: ${d.status.barColor};"></div>
+                    </div>
+                </div>
+            `).join('');
+
+            // 4. WhatsApp Share Button
+            document.getElementById('modalWhatsappBtn').onclick = () => {
+                const msg =
+                    `🚘 *DM Auto — Flotă*\n` +
+                    `📌 *${formatPlateDisplay(car.plate)}* (${car.modelDriver})\n\n` +
+                    `🔧 *ITP:* ${formatDateRO(car.itp)} (${car.itpStatus.dot} ${car.itpStatus.badgeText})\n` +
+                    `🛡️ *RCA:* ${formatDateRO(car.rca)} (${car.rcaStatus.dot} ${car.rcaStatus.badgeText})\n` +
+                    `🛣️ *Rovinietă:* ${formatDateRO(car.rovinieta)} (${car.rovStatus.dot} ${car.rovStatus.badgeText})`;
+                window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+            };
+
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCarModal() {
+            document.getElementById('carModal').classList.add('hidden');
+            document.getElementById('adjustPanel').classList.add('hidden');
+            document.body.style.overflow = '';
+            currentModalCar = null;
+        }
+
+        // Local Photo Picker for instant Preview testing
+        document.getElementById('modalPhotoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file || !currentModalCar) return;
+            const plateKey = cleanPlate(currentModalCar.plate);
+            const objectUrl = URL.createObjectURL(file);
+            customSessionPhotos[plateKey] = objectUrl;
+
+            const bgImg = document.getElementById('modalBgImg');
+            const bgFallback = document.getElementById('modalBgFallback');
+            bgImg.src = objectUrl;
+            bgImg.classList.remove('hidden');
+            bgFallback.classList.add('hidden');
+            showToast(`📷 Poză aplicată pentru ${formatPlateDisplay(currentModalCar.plate)}`);
+            e.target.value = '';
+        });
+
+        // Floating Mini-Panel Controls (Opacity + Height)
+        function toggleAdjustPanel() {
+            document.getElementById('adjustPanel').classList.toggle('hidden');
+        }
+
+        function updateOverlayOpacity(val) {
+            const alpha = (val / 100).toFixed(2);
+            const glassCard = document.getElementById('modalGlassCard');
+            if (glassCard) {
+                glassCard.style.background = `rgba(11, 11, 13, ${alpha})`;
+            }
+            document.getElementById('modalGradientOverlay').style.opacity = Math.min(1, (val / 72)).toFixed(2);
+            document.getElementById('opacityValueLabel').textContent = val + '%';
+        }
+
+        function updatePanelHeight(val) {
+            document.getElementById('modalTopBlock').style.setProperty('--top-block-max-h', val + 'dvh');
+            document.getElementById('heightValueLabel').textContent = val + '%';
+        }
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            document.getElementById('todayDateBadge').textContent = 'Azi: ' + formatDateRO(now);
+            loadFleetData(false);
+        });
+    </script>
+</body>
+</html>
