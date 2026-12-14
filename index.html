@@ -43,7 +43,6 @@
       padding-bottom: 32px;
     }
 
-    /* HEADER */
     .topbar {
       position: sticky;
       top: 0;
@@ -59,11 +58,7 @@
       gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
 
     .brand-badge {
       background: var(--yellow);
@@ -75,17 +70,9 @@
       letter-spacing: 0.5px;
     }
 
-    .brand-title {
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: 0.4px;
-    }
+    .brand-title { font-weight: 800; font-size: 15px; letter-spacing: 0.4px; }
 
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
 
     .toggle-demo {
       display: flex;
@@ -134,11 +121,7 @@
       font-size: 15px;
     }
 
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      padding: 14px 16px;
-    }
+    .container { max-width: 560px; margin: 0 auto; padding: 14px 16px; }
 
     .meta-row {
       display: flex;
@@ -149,7 +132,6 @@
       margin-bottom: 12px;
     }
 
-    /* SUMMARY CARDS */
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -165,24 +147,14 @@
       text-align: center;
     }
 
-    .sum-val {
-      font-size: 22px;
-      font-weight: 900;
-      line-height: 1.1;
-    }
-
-    .sum-lbl {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
+    .sum-val { font-size: 22px; font-weight: 900; line-height: 1.1; }
+    .sum-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
 
     .c-yellow { color: var(--yellow); }
     .c-green { color: var(--green); }
     .c-amber { color: var(--amber); }
     .c-red { color: var(--red); }
 
-    /* SEARCH & FILTERS */
     .search-box {
       width: 100%;
       background: var(--surface);
@@ -221,12 +193,7 @@
       border-color: var(--yellow);
     }
 
-    /* CAR CARDS LIST */
-    .car-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .car-list { display: flex; flex-direction: column; gap: 12px; }
 
     .car-card {
       background: var(--surface);
@@ -286,12 +253,7 @@
       vertical-align: middle;
     }
 
-    .car-model {
-      font-size: 14px;
-      font-weight: 700;
-      color: #e5e7eb;
-      margin-top: 6px;
-    }
+    .car-model { font-size: 14px; font-weight: 700; color: #e5e7eb; margin-top: 6px; }
 
     .status-pill {
       font-size: 11px;
@@ -359,7 +321,6 @@
       z-index: 0;
     }
 
-    /* Gradient doar sus (pe perete) si jos (pe pavaj), mijlocul 100% liber pentru masina */
     .modal-gradient {
       position: absolute;
       inset: 0;
@@ -375,7 +336,6 @@
       );
     }
 
-    /* ZONA DE SUS (pe peretele gri, deasupra plafonului masinii) */
     .modal-top-zone {
       position: relative;
       z-index: 2;
@@ -386,12 +346,7 @@
       gap: 8px;
     }
 
-    .modal-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .modal-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
     .glass-btn {
       background: rgba(15, 16, 20, 0.62);
@@ -409,7 +364,6 @@
       gap: 6px;
     }
 
-    /* Identitate centrata sus */
     .modal-identity {
       text-align: center;
       display: flex;
@@ -418,13 +372,8 @@
       gap: 4px;
     }
 
-    .modal-identity .plate {
-      font-size: clamp(16px, 4.4vw, 20px);
-    }
-
-    .modal-identity .plate-num {
-      padding: 4px 12px;
-    }
+    .modal-identity .plate { font-size: clamp(16px, 4.4vw, 20px); }
+    .modal-identity .plate-num { padding: 4px 12px; }
 
     .modal-subline {
       display: flex;
@@ -441,7 +390,6 @@
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
     }
 
-    /* Panou sticla mata ITP / RCA / Rovinieta */
     .docs-panel {
       background: rgba(12, 13, 18, 0.64);
       backdrop-filter: blur(16px);
@@ -455,11 +403,7 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
 
-    .doc-row {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .doc-row { display: flex; flex-direction: column; gap: 4px; }
 
     .doc-row-head {
       display: flex;
@@ -468,24 +412,9 @@
       gap: 8px;
     }
 
-    .doc-name {
-      font-size: clamp(13px, 3.6vw, 15px);
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .doc-date {
-      font-size: clamp(11px, 3vw, 13px);
-      color: #d1d5db;
-      font-weight: 600;
-      margin-left: 6px;
-    }
-
-    .doc-days {
-      font-size: clamp(12px, 3.3vw, 14px);
-      font-weight: 900;
-      white-space: nowrap;
-    }
+    .doc-name { font-size: clamp(13px, 3.6vw, 15px); font-weight: 800; color: #fff; }
+    .doc-date { font-size: clamp(11px, 3vw, 13px); color: #d1d5db; font-weight: 600; margin-left: 6px; }
+    .doc-days { font-size: clamp(12px, 3.3vw, 14px); font-weight: 900; white-space: nowrap; }
 
     .bar-track {
       width: 100%;
@@ -495,12 +424,8 @@
       overflow: hidden;
     }
 
-    .bar-fill {
-      height: 100%;
-      border-radius: 999px;
-    }
+    .bar-fill { height: 100%; border-radius: 999px; }
 
-    /* Mini panou reglaj fin */
     .tweak-popover {
       display: none;
       position: absolute;
@@ -521,7 +446,6 @@
     .tweak-popover label { display: block; margin-bottom: 4px; font-weight: 700; }
     .tweak-popover input[type="range"] { width: 100%; margin-bottom: 10px; accent-color: var(--yellow); }
 
-    /* ZONA DE JOS (buton WhatsApp pe pavaj) */
     .modal-bottom-zone {
       position: relative;
       z-index: 2;
@@ -545,12 +469,7 @@
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
 
-    .empty-state {
-      text-align: center;
-      color: var(--muted);
-      padding: 32px 16px;
-      font-size: 14px;
-    }
+    .empty-state { text-align: center; color: var(--muted); padding: 32px 16px; font-size: 14px; }
   </style>
 </head>
 <body>
@@ -563,7 +482,7 @@
     <div class="top-actions">
       <div class="toggle-demo" onclick="toggleDemo()">
         <span>Exemple</span>
-        <div id="demoSwitch" class="switch"></div>
+        <div id="demoSwitch" class="switch on"></div>
       </div>
       <button class="icon-btn" title="Reîncarcă flota.xlsx" onclick="loadFleet()">🔄</button>
     </div>
@@ -601,7 +520,6 @@
     <div id="carList" class="car-list"></div>
   </main>
 
-  <!-- FEREASTRA DETALII FULL-SCREEN -->
   <div id="detailModal" class="modal">
     <div id="modalFallbackBg" class="modal-fallback-bg"></div>
     <div id="modalBg" class="modal-bg"></div>
@@ -614,10 +532,355 @@
           <button class="glass-btn" onclick="document.getElementById('photoPicker').click()">📷 Poza</button>
           <button class="glass-btn" onclick="toggleTweak()">🎚️</button>
         </div>
-        <input id="photoPicker" type="file" accept="
-          // Înregistrare Service Worker pentru instalare PWA
+        <input id="photoPicker" type="file" accept="image/*" style="display:none" onchange="handleLocalPhoto(event)">
+      </div>
+
+      <div id="tweakPopover" class="tweak-popover">
+        <label>Opacitate fundal sus</label>
+        <input type="range" min="0.15" max="0.85" step="0.05" value="0.48" oninput="setOverlayOpacity(this.value)">
+        <label>Înălțime maximă panou</label>
+        <input type="range" min="36" max="55" step="1" value="45" oninput="setPanelHeight(this.value)">
+      </div>
+
+      <div class="modal-identity">
+        <div class="plate">
+          <div class="plate-ro">RO</div>
+          <div class="plate-num" id="mPlate">B 120 DMG</div>
+        </div>
+        <div class="modal-subline">
+          <span class="modal-model-text" id="mModel">LOGAN / Aurelian</span>
+          <span class="status-pill st-green" id="mStatus">● VALABIL</span>
+        </div>
+      </div>
+
+      <div class="docs-panel" id="mDocsPanel"></div>
+    </div>
+
+    <div class="modal-bottom-zone">
+      <button class="wa-btn" onclick="sendWhatsApp()">💬 Trimite detalii pe WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg) {
+      var el = document.getElementById('sourceLabel');
+      if (el) el.textContent = 'Eroare JS: ' + msg;
+    };
+
+    function offsetDate(days) {
+      var d = new Date();
+      d.setDate(d.getDate() + days);
+      return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+    }
+
+    var FALLBACK_REAL = [
+      { plate: "B120DMG", model: "LOGAN / Aurelian", itp: "03.12.2029", rca: "29.10.2027", rov: "29.10.2027", isDemo: false }
+    ];
+
+    var DEMO_CARS = [
+      { plate: "AB10DMA", model: "Dacia Duster / Călin", itp: offsetDate(185), rca: offsetDate(5), rov: offsetDate(95), isDemo: true },
+      { plate: "AB22DMA", model: "VW Crafter / Marfă", itp: offsetDate(11), rca: offsetDate(64), rov: offsetDate(40), isDemo: true },
+      { plate: "AB35DMA", model: "Ford Transit / Ovidiu", itp: offsetDate(240), rca: offsetDate(120), rov: offsetDate(-2), isDemo: true }
+    ];
+
+    var realCars = FALLBACK_REAL.slice();
+    var showDemo = true;
+    var currentFilter = 'all';
+    var activeCar = null;
+    var localPhotoCache = {};
+
+    function cleanPlate(p) {
+      return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function formatPlateDisplay(p) {
+      var c = cleanPlate(p);
+      var m = c.match(/^([A-Z]{1,2})(\d{2,3})([A-Z]{3})$/);
+      return m ? (m[1] + ' ' + m[2] + ' ' + m[3]) : c;
+    }
+
+    function parseDateRO(val) {
+      if (!val) return null;
+      if (val instanceof Date && !isNaN(val)) return new Date(val.getFullYear(), val.getMonth(), val.getDate());
+      if (typeof val === 'number') {
+        var d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      }
+      var s = String(val).trim();
+      var parts = s.split(/[\.\-\/]/);
+      if (parts.length === 3) {
+        var day = parseInt(parts[0], 10);
+        var mon = parseInt(parts[1], 10) - 1;
+        var yr = parseInt(parts[2], 10);
+        if (parts[0].length === 4) { yr = parseInt(parts[0], 10); mon = parseInt(parts[1], 10) - 1; day = parseInt(parts[2], 10); }
+        if (yr < 100) yr += 2000;
+        var dt = new Date(yr, mon, day);
+        if (!isNaN(dt)) return dt;
+      }
+      return null;
+    }
+
+    function formatDateRO(dt) {
+      if (!dt) return '-';
+      return String(dt.getDate()).padStart(2, '0') + '.' + String(dt.getMonth() + 1).padStart(2, '0') + '.' + dt.getFullYear();
+    }
+
+    function daysLeft(dateVal) {
+      var dt = parseDateRO(dateVal);
+      if (!dt) return null;
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      return Math.round((dt - today) / 86400000);
+    }
+
+    function getDocState(days) {
+      if (days === null) return { cls: 'st-green', color: '#9aa0ad', dot: '⚪', label: 'N/A', pct: 0 };
+      if (days < 7) return { cls: 'st-red', color: '#ef4444', dot: '🔴', label: days < 0 ? ('Expirat (' + Math.abs(days) + 'z)') : (days + ' zile'), pct: Math.max(8, Math.min(100, (days / 365) * 100)) };
+      if (days <= 14) return { cls: 'st-amber', color: '#f59e0b', dot: '🟡', label: days + ' zile', pct: Math.max(15, Math.min(100, (days / 365) * 100)) };
+      return { cls: 'st-green', color: '#22c55e', dot: '🟢', label: days + ' zile', pct: Math.max(25, Math.min(100, (days / 365) * 100)) };
+    }
+
+    function getCarOverall(car) {
+      var arr = [daysLeft(car.itp), daysLeft(car.rca), daysLeft(car.rov)].filter(function(x) { return x !== null; });
+      var minD = arr.length ? Math.min.apply(null, arr) : 999;
+      if (minD < 7) return { key: 'red', cls: 'st-red', text: '● URGENT', minD: minD };
+      if (minD <= 14) return { key: 'amber', cls: 'st-amber', text: '● ATENȚIE', minD: minD };
+      return { key: 'green', cls: 'st-green', text: '● VALABIL', minD: minD };
+    }
+
+    function loadFleet() {
+      var label = document.getElementById('sourceLabel');
+      renderList();
+      if (typeof XLSX === 'undefined') {
+        label.textContent = 'Mod local (B120DMG + exemple)';
+        return;
+      }
+      fetch('flota.xlsx?t=' + Date.now())
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.arrayBuffer();
+        })
+        .then(function(buf) {
+          var wb = XLSX.read(buf, { type: 'array' });
+          var rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          var headerIdx = -1;
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            for (var j = 0; j < r.length; j++) {
+              var s = String(r[j]).toLowerCase();
+              if (s.indexOf('înmatriculare') !== -1 || s.indexOf('inmatriculare') !== -1) {
+                headerIdx = i;
+                break;
+              }
+            }
+            if (headerIdx !== -1) break;
+          }
+          if (headerIdx === -1) throw new Error('Antet negasit');
+          var parsed = [];
+          for (var k = headerIdx + 1; k < rows.length; k++) {
+            var row = rows[k];
+            var plate = cleanPlate(row[0]);
+            if (!plate) continue;
+            parsed.push({
+              plate: plate,
+              model: String(row[1] || '').trim(),
+              itp: formatDateRO(parseDateRO(row[2])) || String(row[2] || ''),
+              rca: formatDateRO(parseDateRO(row[3])) || String(row[3] || ''),
+              rov: formatDateRO(parseDateRO(row[4])) || String(row[4] || ''),
+              isDemo: false
+            });
+          }
+          if (parsed.length > 0) {
+            realCars = parsed;
+            label.textContent = 'flota.xlsx (' + realCars.length + (realCars.length === 1 ? ' mașină' : ' mașini') + ')';
+            renderList();
+          } else {
+            throw new Error('Fisier gol');
+          }
+        })
+        .catch(function() {
+          realCars = FALLBACK_REAL.slice();
+          label.textContent = 'Mod local (B120DMG + exemple)';
+          renderList();
+        });
+    }
+
+    function toggleDemo() {
+      showDemo = !showDemo;
+      document.getElementById('demoSwitch').classList.toggle('on', showDemo);
+      renderList();
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      ['all', 'alerts', 'ok'].forEach(function(k) {
+        document.getElementById('flt-' + k).classList.toggle('active', k === f);
+      });
+      renderList();
+    }
+
+    function renderList() {
+      var q = document.getElementById('searchInput').value.toLowerCase().trim();
+      var all = showDemo ? realCars.concat(DEMO_CARS) : realCars.slice();
+
+      var alertsCount = 0, okCount = 0;
+      all.forEach(function(c) {
+        var ov = getCarOverall(c);
+        if (ov.minD <= 14) alertsCount++; else okCount++;
+      });
+
+      document.getElementById('sumTotal').textContent = all.length;
+      document.getElementById('sumAlerts').textContent = alertsCount;
+      document.getElementById('sumOk').textContent = okCount;
+
+      var filtered = all.filter(function(c) {
+        var ov = getCarOverall(c);
+        if (currentFilter === 'alerts' && ov.minD > 14) return false;
+        if (currentFilter === 'ok' && ov.minD <= 14) return false;
+        if (q && (c.plate.toLowerCase().indexOf(q) === -1 && c.model.toLowerCase().indexOf(q) === -1)) return false;
+        return true;
+      }).sort(function(a, b) { return getCarOverall(a).minD - getCarOverall(b).minD; });
+
+      var listEl = document.getElementById('carList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="empty-state">Nicio mașină găsită pentru acest filtru.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(function(c) {
+        var ov = getCarOverall(c);
+        var itpD = daysLeft(c.itp);
+        var rcaD = daysLeft(c.rca);
+        var rovD = daysLeft(c.rov);
+        var dItp = getDocState(itpD);
+        var dRca = getDocState(rcaD);
+        var dRov = getDocState(rovD);
+        var key = encodeURIComponent(JSON.stringify(c));
+        return '<div class="car-card" onclick="openModal(\'' + key + '\')">' +
+          '<div class="car-top">' +
+            '<div>' +
+              '<div class="plate"><div class="plate-ro">RO</div><div class="plate-num">' + formatPlateDisplay(c.plate) + '</div></div>' +
+              (c.isDemo ? '<span class="demo-tag">DEMO</span>' : '') +
+              '<div class="car-model">' + c.model + '</div>' +
+            '</div>' +
+            '<span class="status-pill ' + ov.cls + '">' + ov.text + '</span>' +
+          '</div>' +
+          '<div class="mini-docs">' +
+            '<div class="mini-doc"><span>ITP</span><span>' + dItp.dot + ' ' + (itpD !== null ? itpD : '-') + 'z</span></div>' +
+            '<div class="mini-doc"><span>RCA</span><span>' + dRca.dot + ' ' + (rcaD !== null ? rcaD : '-') + 'z</span></div>' +
+            '<div class="mini-doc"><span>ROV</span><span>' + dRov.dot + ' ' + (rovD !== null ? rovD : '-') + 'z</span></div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function tryLoadCarPhoto(plate) {
+      var bg = document.getElementById('modalBg');
+      bg.style.backgroundImage = 'none';
+
+      if (localPhotoCache[plate]) {
+        bg.style.backgroundImage = "url('" + localPhotoCache[plate] + "')";
+        return;
+      }
+
+      var candidates = [
+        'poze/' + plate + '.jpg',
+        'poze/' + plate + '.JPG',
+        'poze/' + plate + '.jpeg',
+        'poze/' + plate + '.png',
+        plate + '.jpg',
+        plate + '.JPG',
+        plate + '.jpeg'
+      ];
+
+      var idx = 0;
+      function next() {
+        if (idx >= candidates.length) return;
+        var url = candidates[idx++] + '?t=' + Date.now();
+        var img = new Image();
+        img.onload = function() { bg.style.backgroundImage = "url('" + url + "')"; };
+        img.onerror = next;
+        img.src = url;
+      }
+      next();
+    }
+
+    function openModal(encoded) {
+      activeCar = JSON.parse(decodeURIComponent(encoded));
+      var ov = getCarOverall(activeCar);
+
+      document.getElementById('mPlate').textContent = formatPlateDisplay(activeCar.plate);
+      document.getElementById('mModel').textContent = activeCar.model;
+      var stEl = document.getElementById('mStatus');
+      stEl.className = 'status-pill ' + ov.cls;
+      stEl.textContent = ov.text;
+
+      var docs = [
+        { name: 'ITP', date: activeCar.itp, days: daysLeft(activeCar.itp) },
+        { name: 'Asigurare RCA', date: activeCar.rca, days: daysLeft(activeCar.rca) },
+        { name: 'Rovinietă', date: activeCar.rov, days: daysLeft(activeCar.rov) }
+      ];
+
+      document.getElementById('mDocsPanel').innerHTML = docs.map(function(d) {
+        var s = getDocState(d.days);
+        return '<div class="doc-row">' +
+          '<div class="doc-row-head">' +
+            '<div><span class="doc-name">' + d.name + '</span><span class="doc-date">' + d.date + '</span></div>' +
+            '<div class="doc-days" style="color:' + s.color + '">' + s.dot + ' ' + s.label + '</div>' +
+          '</div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + s.pct + '%; background:' + s.color + ';"></div></div>' +
+        '</div>';
+      }).join('');
+
+      tryLoadCarPhoto(activeCar.plate);
+      document.getElementById('tweakPopover').classList.remove('open');
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('detailModal').classList.remove('open');
+    }
+
+    function toggleTweak() {
+      document.getElementById('tweakPopover').classList.toggle('open');
+    }
+
+    function setOverlayOpacity(v) {
+      document.documentElement.style.setProperty('--overlay-opacity', v);
+    }
+
+    function setPanelHeight(v) {
+      document.documentElement.style.setProperty('--panel-max-h', v + 'dvh');
+    }
+
+    function handleLocalPhoto(e) {
+      var file = e.target.files[0];
+      if (!file || !activeCar) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        localPhotoCache[activeCar.plate] = ev.target.result;
+        document.getElementById('modalBg').style.backgroundImage = "url('" + ev.target.result + "')";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function sendWhatsApp() {
+      if (!activeCar) return;
+      var msg =
+        '🚗 *DM AUTO — SITUAȚIE FLOTĂ*\n' +
+        'Nr: *' + formatPlateDisplay(activeCar.plate) + '* (' + activeCar.model + ')\n\n' +
+        '• ITP: ' + activeCar.itp + ' (' + daysLeft(activeCar.itp) + ' zile)\n' +
+        '• RCA: ' + activeCar.rca + ' (' + daysLeft(activeCar.rca) + ' zile)\n' +
+        '• Rovinietă: ' + activeCar.rov + ' (' + daysLeft(activeCar.rov) + ' zile)';
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // Pornire imediata
+    document.getElementById('todayLabel').textContent = 'Azi: ' + formatDateRO(new Date());
+    loadFleet();
+
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js');
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
     }
   </script>
 </body>
