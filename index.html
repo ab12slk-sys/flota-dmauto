@@ -615,3 +615,10 @@
           <button class="glass-btn" onclick="toggleTweak()">🎚️</button>
         </div>
         <input id="photoPicker" type="file" accept="
+          // Înregistrare Service Worker pentru instalare PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
